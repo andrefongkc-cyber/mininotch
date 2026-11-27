@@ -31,3 +31,6 @@ Claude outputs/
 
 # Release output from Scripts/release.sh
 dist/
+
+# Study notes are kept in Application Support on this Mac, never here (the repo is public).
+MinNotch/Resources/StudyNotes.md

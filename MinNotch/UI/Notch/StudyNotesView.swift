@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Study tab: one scrollable page of notes, read from `StudyNotes.md` in the app's own
-/// resources (2026-11-18, the user's "replace the page scanning feature with just like a
-/// scrollable page that is embeded into the files"). It took the Answers tab's place; the tab
+/// The Study tab: one scrollable page of notes, read from `StudyNotes.md` in Application Support
+/// on this Mac (it was a file in the app until 2026-11-26, when it was taken out of the public
+/// repository). It took the Answers tab's place; the tab
 /// keeps the `.answers` case so saved arrangements and a remembered tab still decode.
 ///
 /// The file is a small Markdown subset, parsed here rather than by `AttributedString`, which
@@ -132,12 +132,24 @@ struct StudyNotes {
     let lines: [Line]
     var sections: [Line] { lines.filter { $0.kind == .heading } }
 
-    static let bundled: StudyNotes = {
-        guard let url = Bundle.main.url(forResource: "StudyNotes", withExtension: "md"),
-              let text = try? String(contentsOf: url, encoding: .utf8)
-        else { return StudyNotes(lines: [Line(id: 0, kind: .text, text: "StudyNotes.md is missing from the app.")]) }
+    /// The notes file, kept on this Mac only, never in the app or the repository (2026-11-26:
+    /// the notes are the user's own schoolwork, and the repository is public).
+    static var fileURL: URL {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
+        return support.appendingPathComponent("MiniNotch/StudyNotes.md")
+    }
+
+    /// Read each time the tab is built, so an edit to the file shows the next time it opens.
+    static var bundled: StudyNotes {
+        guard let text = try? String(contentsOf: fileURL, encoding: .utf8), !text.isEmpty else {
+            return StudyNotes(lines: [
+                Line(id: 0, kind: .heading, text: "No notes yet"),
+                Line(id: 1, kind: .text, text: "Put a Markdown file named StudyNotes.md in Application Support > MiniNotch: # starts a section, * a point, and three spaces more indent a point under it."),
+            ])
+        }
         return parse(text)
-    }()
+    }
 
     static func parse(_ text: String) -> StudyNotes {
         var lines: [Line] = []

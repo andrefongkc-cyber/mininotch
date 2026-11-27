@@ -80,7 +80,7 @@ then the user picks before the other three are built.
 
 - [x] Lyrics in the notch light up by line by default; Music > Lyrics > Light Up Each Word brings the word-by-word highlight back (`MediaSettings.highlightsWords`, 2026-11-10). The lock screen is unchanged.
 
-- [x] The Answers tab's screen scanning replaced by a Study tab: a scrollable page of the user's APUSH notes (Units 1–5, Unit 5 filled in), thesis, contextualization and commentary sentence frames, read from `MinNotch/Resources/StudyNotes.md` (2026-11-18). The scanning code was then deleted at the user's request, and nine sample LEQs over long periods (CCOTs on slavery 1619–1865 and 1800–1877 and women's rights 1800–1877; contexts made specific) were added to the page (2026-11-18).
+- [x] The Answers tab's screen scanning replaced by a Study tab: a scrollable page of the user's own notes, read from `Application Support/MiniNotch/StudyNotes.md` (moved out of the app and the public repository on 2026-11-26).
 
 ## Expandable System tab (asked 2026-11-18)
 - [x] An expand button on the System tab opens a taller, scrolling view: top 3 apps by CPU, GPU and memory (with Quit), memory pressure and swap, storage and disk read/write, battery health, per-core bars, fan speed, thermal state, power on battery and time left, uptime.

@@ -32,11 +32,11 @@ struct ScreenAnswersTabSettings: View {
         TabSettingsSection(title: "Study", subtitle: "Your notes, one scroll away.") {
                 SettingsCard(
                     header: "Study",
-                    footer: "The notes are part of the app, so nothing is read from your screen or sent anywhere."
+                    footer: "The notes stay in a file on this Mac. Nothing is read from your screen or sent anywhere."
                 ) {
                     SettingsRow(
                         title: "Show Study Notes",
-                        subtitle: "A Study tab in the open panel: the APUSH notes by unit, with thesis and commentary sentence frames. The Open Study Notes shortcut in General > Keyboard Shortcuts opens it.",
+                        subtitle: "A Study tab in the open panel: your own notes, from StudyNotes.md in Application Support > MiniNotch. The Open Study Notes shortcut in General > Keyboard Shortcuts opens it.",
                         systemImage: "book",
                         badge: FeatureFlag.screenAnswers.badge
                     ) {

@@ -1215,21 +1215,18 @@ Advanced > Show Notes, on by default, and in the tutorial's Recommended set, sin
 costs nothing. A capture's sample note (`--sample-notes`) is never marked loaded, so it can never be
 saved over the real one; `--check-notes` proves it with a scratch file.
 
-**The Answers tab is now the Study tab** (2026-11-18, the user's "replace the page scanning feature
-with just like a scrollable page that is embeded into the files of the information here, also add in
-thesis sentence frames and sentence frames for the commentary"). `StudyNotesView` draws
-`MinNotch/Resources/StudyNotes.md` (copied into the app by the synchronized folder), a Markdown subset
-parsed by `StudyNotes.parse`: `# ` a section, `* ` a point, three spaces of indent a level down. A row of
-section chips jumps through the page; a heading can name its chip in braces
-(`# Contextualization Frames {Context}`). An LEQ outline (intro with context and thesis, claim, evidence, commentary, evidence, commentary twice, complexity, rubric) comes before the samples. The page ends with nine sample LEQs over long periods, three of them CCOTs (slavery 1619–1865 and 1800–1877, women's rights 1800–1877), each with a specific context paragraph
-(thesis, context, two pieces of evidence, analysis), written 2026-11-18. Edit the notes by editing that file and rebuilding. The tab keeps
-the `.answers` case, the `screenAnswersEnabled` switch (now Show Study Notes) and the hotkey (now Open
-Study Notes), so saved settings carry over; it has the top bar and the panel's usual width again. The
-letter in the notch, Keep Reading's interval and the scanner's tab view are gone; The scanner itself was
-then deleted (below). `--capture-notch --study --tab
-answers` draws it, and `--study-jump <n>` opens it at the nth section as its chip does. The page's
-rows are named `"line-<n>"`, never the bare number: the chips are a `ForEach` over the same lines and
-carry those numbers, so `scrollTo(n)` found the chip and scrolled the bar instead of the page.
+**The Answers tab is now the Study tab** (2026-11-18). `StudyNotesView` draws a Markdown file kept
+on this Mac only, `Application Support/MiniNotch/StudyNotes.md` (`StudyNotes.fileURL`), parsed by
+`StudyNotes.parse`: `# ` a section, `* ` a point, three spaces of indent a level down, and a heading
+can name its section chip in braces (`# Some Heading {Short}`). A row of chips jumps through the page.
+**The notes never go in the app or this repository**: they are the user's own schoolwork and the
+repository is public. They were a bundled resource until 2026-11-26, when they were moved out and
+scrubbed from history at the user's request. Without the file the tab says where to put it. The tab
+keeps the `.answers` case, the `screenAnswersEnabled` switch (Show Study Notes) and the hotkey (Open
+Study Notes), so saved settings carry over. `--capture-notch --study --tab answers [--study-jump <n>]`
+draws it from the file. The page's rows are named `"line-<n>"`, never the bare number: the chips are a
+`ForEach` over the same lines and carry those numbers, so `scrollTo(n)` found the chip and scrolled the
+bar instead of the page.
 
 **The screen scanner that the Study tab replaced was deleted on 2026-11-18** at the user's request
 ("delete the scanning code"): `ScreenAnswersService`, `QuestionSplitter`, `Calculator`, `LineMerge`,
