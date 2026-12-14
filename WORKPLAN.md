@@ -1,6 +1,6 @@
 # MiniNotch workplan
 
-Status: Focus now blocks desktop swipes, waiting for the user to try a real swipe; next: more on lyrics timing if it is still off.
+Status: Battery Use added to the expanded System tab (done); charge limit is a possibility waiting on the user; next: more on lyrics timing if it is still off.
 
 Living document. Update the checkboxes as work lands. `CLAUDE.md` holds the architecture
 rules and the traps; this file holds the sequence.
@@ -87,6 +87,19 @@ then the user picks before the other three are built.
 
 ## Focus blocks desktop swipes (asked 2026-11-19)
 - [x] While Timer > Focus is on, swiping between desktops (and Mission Control's swipe up) and Control with arrows or numbers are dropped by an event tap (`SpaceSwitchBlocker`). Needs Accessibility. Not yet tried against a real swipe.
+
+## Top Apps names the real apps (asked 2026-11-29)
+- [x] macOS's own processes no longer fill the Top Apps lists as System Services; they are summed on a dim "macOS" line under each list, and the lists hold apps and tools only.
+
+## Battery Use in the expanded System tab (asked 2026-12-10)
+- [x] Under Top Apps: the apps that used the most battery since the unplug (or the last time on battery), as shares, with macOS's share on its own line. Same tally as Settings > Battery & System > Battery Use.
+
+## Possibility: charge limit for battery health (asked 2026-11-29, not decided)
+- [ ] The user wants to go into this in more depth before anything is built. True slow charging is not possible: no app sets the charge rate, which the charger and the Mac negotiate between themselves. What is possible is AlDente's approach: stop charging at a limit (say 80%) and let the Mac run off the charger while the battery holds, resuming below it. Settings > Battery & System would get a limit slider and a "charge to full once" button.
+  - How: write the SMC's charge-inhibit key. Which key differs by Mac and firmware (`CH0B`/`CH0C` on older ones, `CHTE` on newer Apple silicon firmware; `CHIE` for discharging on the charger); probe which one works on this Mac and leave the feature switched off if none does, per "No setting may be inert". `PowerSensors` already reads the SMC, but writing needs root.
+  - Needs a privileged helper (`SMAppService.daemon`, approved once in System Settings > General > Login Items). First root code in the app; the user must agree to that. Unknown whether a free personal team signature is accepted for a daemon; check that first, before any UI.
+  - Safety is the main design point: if the app quits, crashes or updates, charging must come back on. The helper owns that, never the app (restore on helper exit and on a lost connection, and a limit of 100% means hands off).
+  - Compare against macOS's own Optimized Battery Charging (System Settings > Battery > Battery Health ⓘ), which already holds at 80% for people with a regular routine; a fixed limit mainly helps a Mac plugged in all day.
 
 ## Lyrics timing (asked 2026-11-10)
 - [~] Fix the lyrics timing (Apple Music, "early and late for different songs"). Done 2026-11-10: a song not yet measured starts at the median of the measured answers (`LyricsSyncMemory.typicalOffset`, -0.30 s here, where it used to start at 0), and the full lyrics list has − and + buttons, a quarter second a press, remembered per song (`nudgeLyrics`, `lyricsNudge`). Left: whether that is enough on real songs; if not, find out how (early, late, drifting, one song or all, which player) before touching anything. Start from `NowPlayingController.lyricsTime(at:)`, the audio latency correction, the `LyricsSyncCalibrator` (only ever measured on one sung song, so its thresholds are the first suspect), and `log show --predicate 'subsystem == "com.minnotch.MinNotch"' --info` for what it answered.

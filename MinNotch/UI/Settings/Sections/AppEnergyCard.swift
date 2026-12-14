@@ -48,6 +48,11 @@ struct AppEnergyCard: View {
     }
 
     private var summary: String {
+        Self.summary(stretch: stretch, hasRanking: !ranking.isEmpty, isPluggedIn: isPluggedIn)
+    }
+
+    /// What the ranking covers, in a sentence. Also the expanded System tab's Battery Use line.
+    static func summary(stretch: BatteryStretch?, hasRanking: Bool, isPluggedIn: Bool) -> String {
         guard let stretch else {
             return isPluggedIn
                 ? "Unplug the Mac and MiniNotch starts counting which apps use the battery."
@@ -62,7 +67,7 @@ struct AppEnergyCard: View {
             return "Your last time on battery, \(time) to \(end), \(charge)."
         }
         let since = stretch.sawUnplug ? "Since you unplugged at \(time)" : "Since \(time), when MiniNotch started on battery"
-        if ranking.isEmpty { return "\(since). Nothing to show yet: check back in a minute." }
+        if !hasRanking { return "\(since). Nothing to show yet: check back in a minute." }
         return "\(since), \(charge)."
     }
 

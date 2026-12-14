@@ -188,6 +188,11 @@ final class AppEnergyMonitor {
     #if DEBUG
     /// For `--check-app-energy`: an unplug, a reading, a plug-in, without a battery doing either.
     func debugBegin(percentage: Int) { wasPluggedIn = false; begin(percentage: percentage, sawUnplug: true) }
+    /// For `--capture-notch --live-details`: the saved stretch, never written back.
+    func debugLoad(from url: URL) {
+        guard let data = try? Data(contentsOf: url) else { return }
+        stretch = try? JSONDecoder().decode(BatteryStretch.self, from: data)
+    }
     func debugSample(then done: @escaping @MainActor @Sendable () -> Void) { sampleNow(then: done) }
     #endif
 }

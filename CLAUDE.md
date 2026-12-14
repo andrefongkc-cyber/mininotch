@@ -1764,7 +1764,14 @@ coalitions added up by app, as Apps Using the Battery does (`AppEnergySampler.ra
 `cpu_time` (Mach time units, plus billed to me, less billed to others) per second, 100% a core as in
 Activity Monitor; GPU is `gpu_time` (nanoseconds) per second; memory is each process's
 `ri_phys_footprint`, summed. `--check-system-details` runs `/usr/bin/yes` and wants System Services
-at about 100%: it read 106%. Quit (on hover, apps only, never MiniNotch or Finder) is
+at about 100%: it read 106%. Top Apps lists apps and tools only; macOS's own processes are summed
+on a dim "macOS" line under each list (`SystemDetails.systemCPU`), because dozens of daemons added
+together (WindowServer, the kernel, audio, Bluetooth) outranked every app, so the lists only ever said
+System Services (2026-11-29). **Battery Use** sits under Top Apps (2026-12-10): the six apps with the
+largest share of `AppEnergyMonitor`'s stretch, with macOS's share on its own line and
+`AppEnergyCard.summary` above (since the unplug, or the last time on battery). The view watches the
+monitor while on screen, so it reads every five seconds on battery. `--live-details` loads the saved
+stretch read-only (`debugLoad`) so a capture shows it. Quit (on hover, apps only, never MiniNotch or Finder) is
 `NSRunningApplication.terminate`, so an app can still ask to save. **Battery health** follows System
 Settings, not the power source: on Apple silicon `MaxCapacity` is already the percentage shown (100%
 here, where raw against design is 95%), and the condition is Service Recommended under 80% or with

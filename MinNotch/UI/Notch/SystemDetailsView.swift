@@ -18,11 +18,18 @@ struct SystemDetailsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             topApps
+            batteryUse
             cores
             tiles
         }
-        .onAppear { service.beginSampling(interval: max(1.5, settings.advanced.statsRefreshInterval)) }
-        .onDisappear { service.endSampling() }
+        .onAppear {
+            service.beginSampling(interval: max(1.5, settings.advanced.statsRefreshInterval))
+            environment.appEnergy.beginWatching()
+        }
+        .onDisappear {
+            service.endSampling()
+            environment.appEnergy.endWatching()
+        }
     }
 
     // MARK: Top apps
@@ -31,14 +38,15 @@ struct SystemDetailsView: View {
         VStack(alignment: .leading, spacing: 6) {
             sectionTitle("Top Apps")
             HStack(alignment: .top, spacing: 12) {
-                appColumn("CPU", details.topCPU) { Self.percent($0) }
-                appColumn("GPU", details.topGPU) { Self.percent($0) }
-                appColumn("Memory", details.topMemory) { ByteFormat.size(UInt64($0)) }
+                appColumn("CPU", details.topCPU, system: details.systemCPU) { Self.percent($0) }
+                appColumn("GPU", details.topGPU, system: details.systemGPU) { Self.percent($0) }
+                appColumn("Memory", details.topMemory, system: details.systemMemory) { ByteFormat.size(UInt64($0)) }
             }
         }
     }
 
-    private func appColumn(_ title: String, _ loads: [AppLoad], format: @escaping (Double) -> String) -> some View {
+    private func appColumn(_ title: String, _ loads: [AppLoad], system: Double?,
+                           format: @escaping (Double) -> String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.system(size: 10, weight: .semibold))
@@ -52,8 +60,72 @@ struct SystemDetailsView: View {
             ForEach(loads) { load in
                 AppLoadRow(load: load, value: format(load.value)) { service.quit(bundlePath: $0) }
             }
+            // macOS's own processes together, beneath the apps rather than ranked among them.
+            if let system {
+                HStack(spacing: 4) {
+                    Text("macOS")
+                    Spacer(minLength: 4)
+                    Text(format(system)).monospacedDigit()
+                }
+                .font(.system(size: 10))
+                .foregroundStyle(theme.ink.opacity(0.35))
+                .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Battery use
+
+    /// The apps that have used the most battery since the Mac was unplugged, or over the last
+    /// time on battery while plugged in: the same tally as Settings > Battery & System > Battery
+    /// Use (`AppEnergyMonitor`), as shares of what everything used. macOS's own share is its own
+    /// line, as in Top Apps (2026-12-10, the user's "see the most usage of battery").
+    @ViewBuilder private var batteryUse: some View {
+        if environment.battery.status.isPresent {
+            let ranking = environment.appEnergy.ranking
+            let total = ranking.reduce(0) { $0 + $1.joules }
+            let apps = ranking.filter { $0.kind != .system }.prefix(6).map { use in
+                AppLoad(id: use.id, name: use.name, bundlePath: use.bundlePath, kind: use.kind,
+                        value: total > 0 ? use.joules / total : 0)
+            }
+            let system = ranking.first { $0.kind == .system }.map { total > 0 ? $0.joules / total : 0 }
+            VStack(alignment: .leading, spacing: 6) {
+                sectionTitle("Battery Use")
+                Text(AppEnergyCard.summary(stretch: environment.appEnergy.stretch, hasRanking: !ranking.isEmpty,
+                                           isPluggedIn: environment.battery.status.isPluggedIn))
+                    .font(.system(size: 10))
+                    .foregroundStyle(theme.ink.opacity(0.45))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !apps.isEmpty {
+                    let columns = [Array(apps.prefix(3)), Array(apps.dropFirst(3))]
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(0..<2, id: \.self) { index in
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(columns[index]) { load in
+                                    AppLoadRow(load: load, value: Self.share(load.value)) { service.quit(bundlePath: $0) }
+                                }
+                                if index == 1, let system {
+                                    HStack(spacing: 4) {
+                                        Text("macOS")
+                                        Spacer(minLength: 4)
+                                        Text(Self.share(system)).monospacedDigit()
+                                    }
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(theme.ink.opacity(0.35))
+                                    .padding(.top, 2)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func share(_ fraction: Double) -> String {
+        fraction > 0 && fraction < 0.005 ? "<1%" : fraction.formatted(.percent.precision(.fractionLength(0)))
     }
 
     // MARK: Cores

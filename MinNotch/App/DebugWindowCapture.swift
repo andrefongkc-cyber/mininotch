@@ -95,6 +95,11 @@ enum DebugWindowCapture {
         if arguments.contains("--expanded-system") {
             environment.systemDetails.isExpanded = true
             if !arguments.contains("--live-details") { environment.systemDetails.applySample() }
+            else {
+                // The real battery tally, read only: the capture never writes it back.
+                environment.appEnergy.debugLoad(from: NotesService.defaultFileURL.deletingLastPathComponent()
+                    .appendingPathComponent("AppEnergy.json"))
+            }
             SystemWidgetView.debugScrollToEnd = arguments.contains("--scroll-system")
         }
 

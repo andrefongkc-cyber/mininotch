@@ -41,6 +41,13 @@ struct SystemDetails: Equatable, Sendable {
     var topCPU: [AppLoad] = []
     var topGPU: [AppLoad] = []
     var topMemory: [AppLoad] = []
+    /// macOS's own background processes added together (WindowServer, the kernel, audio,
+    /// Bluetooth, Spotlight…), shown under the lists rather than in them: dozens of small
+    /// processes summed always outranked any single app, so the lists only ever said System
+    /// Services (2026-11-29, "it's never actually the app"). Nil before the first reading.
+    var systemCPU: Double?
+    var systemGPU: Double?
+    var systemMemory: Double?
     var pressure: MemoryPressure?
     var swapUsed: UInt64 = 0
     var swapTotal: UInt64 = 0
@@ -161,8 +168,9 @@ final class SystemDetailsService {
         }
         details = SystemDetails(
             topCPU: [app("Xcode", 1.42), app("Safari", 0.38), app("Music", 0.06)],
-            topGPU: [app("Safari", 0.21), app("WindowServer", 0.09), app("Music", 0.02)],
+            topGPU: [app("Safari", 0.21), app("Music", 0.02)],
             topMemory: [app("Xcode", 3.1e9), app("Safari", 1.8e9), app("Slack", 0.6e9)],
+            systemCPU: 0.84, systemGPU: 0.06, systemMemory: 1.7e9,
             pressure: .normal, swapUsed: 1_200_000_000, swapTotal: 2_147_483_648,
             diskFree: 212_000_000_000, diskTotal: 494_000_000_000, diskRead: 4_200_000, diskWrite: 860_000,
             battery: BatteryHealth(cycleCount: 172, maximumCapacity: 0.95, condition: "Normal"),
@@ -270,7 +278,7 @@ final class SystemDetailsSampler: @unchecked Sendable {
 
         func top(_ byApp: [String: (AppEnergySampler.App, Double)], floor: Double) -> [AppLoad] {
             byApp.values
-                .filter { $0.1 > floor }
+                .filter { $0.1 > floor && $0.0.kind != .system }
                 .sorted { $0.1 > $1.1 }
                 .prefix(3)
                 .map { AppLoad(id: $0.0.key, name: $0.0.name, bundlePath: $0.0.bundlePath, kind: $0.0.kind, value: $0.1) }
@@ -278,6 +286,10 @@ final class SystemDetailsSampler: @unchecked Sendable {
         details.topCPU = top(cpuByApp, floor: 0.001)
         details.topGPU = top(gpuByApp, floor: 0.001)
         details.topMemory = top(memoryByApp, floor: 1_000_000)
+        let hasRates = previous != nil && elapsedNanoseconds > 0
+        details.systemCPU = hasRates ? (cpuByApp["system"]?.1 ?? 0) : nil
+        details.systemGPU = hasRates ? (gpuByApp["system"]?.1 ?? 0) : nil
+        details.systemMemory = memoryByApp["system"]?.1
     }
 
     /// The process's memory as Activity Monitor's Memory column counts it. Nil for processes
