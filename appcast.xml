@@ -6,6 +6,32 @@
     <description>MiniNotch updates</description>
     <language>en</language>
     <item>
+      <title>MiniNotch 0.8.3</title>
+      <pubDate>Tue, 15 Dec 2026 01:23:02 GMT</pubDate>
+      <sparkle:version>0.8.3</sparkle:version>
+      <sparkle:shortVersionString>0.8.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.4</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>New</h3>
+<ul>
+<li><b>A Bigger System Tab</b>: Expand the System tab to see which apps use the most processor, graphics and memory, with a button to quit them, plus what has drained the battery since you unplugged, battery health, memory pressure, storage, heat, fans, power and uptime. <i>The expand button beside the battery in the System tab.</i></li>
+<li><b>Send Feedback</b>: Tell me what works, what doesn&#x27;t and what you&#x27;d like, from inside the app. Add an email only if you&#x27;d like a reply. <i>Send Feedback… in the menu bar icon&#x27;s menu, or Settings &gt; About.</i></li>
+<li><b>Focus Keeps You on Your Desktop</b>: While Focus is on, swiping to another desktop, Control with the arrow or number keys, and the Mission Control key are held back. It needs Accessibility, and asks the first time. <i>Focus in the Timer tab&#x27;s header.</i></li>
+<li><b>Study Notes</b>: A tab for notes of your own, written in a simple Markdown file on your Mac, with buttons that jump between sections. <i>Settings &gt; Shelf &amp; Notes &gt; Show Study Notes.</i></li>
+</ul>
+<h3>Improved</h3>
+<ul>
+<li><b>Lyrics in Time</b>: Lyrics light up a line at a time, songs the timing fix has not measured yet start closer to right, and the full lyrics list has buttons to move a song&#x27;s lyrics earlier or later. <i>Word by word is still there: Settings &gt; Music &gt; Light Up Each Word.</i></li>
+<li><b>Pop-Outs Go Anywhere</b>: The pop-out player and timer can be dragged anywhere on the screen, right up to the menu bar, and stay on it.</li>
+<li><b>Updates on the Hour</b>: MiniNotch checks for updates by your Mac&#x27;s clock, every 3 hours on the hour unless you change it, and an important fix installs as soon as it arrives. Each check carries a random number this copy made up and its version, so it&#x27;s known how many people use MiniNotch; nothing about you or your Mac. <i>Settings &gt; About &gt; How Often, and Count This Copy to turn the number off.</i></li>
+</ul>
+<h3>Removed</h3>
+<ul>
+<li><b>Answers</b>: Read Screen and the Answers tab are gone.</li>
+</ul>]]></description>
+      <sparkle:fullReleaseNotesLink>https://github.com/andrefongkc-cyber/mininotch/releases</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/andrefongkc-cyber/mininotch/releases/download/v0.8.3/MiniNotch-0.8.3.dmg" sparkle:edSignature="T2DQu+V6BVEKri6+UMfXXq7WoYMgqAG18dGwwwq4U9/Ta3XnbYIQl1HQOUN6adz6PRFQ5+81g5ecyydIE7hXCw==" length="9510217" type="application/x-apple-diskimage"/>
+    </item>
+    <item>
       <title>MiniNotch 0.8.2</title>
       <pubDate>Fri, 30 Oct 2026 16:53:29 GMT</pubDate>
       <sparkle:version>0.8.2</sparkle:version>
