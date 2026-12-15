@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "https://andrefongkc-cyber.github.io/mininotch/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/appcast.xml", "destination": "/api/appcast" },
+    { "source": "/stats", "destination": "/api/stats" }
+  ]
+}
