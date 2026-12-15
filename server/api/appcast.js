@@ -19,6 +19,10 @@ export default async function handler(req, res) {
         ['HSETNX', 'first', id, today],
         ['HSET', 'last', id, today],
         ['HSET', 'version', id, v],
+        // The moment, for the stats page's times of day. A copy first seen before these existed
+        // gets its first moment the next time it checks.
+        ['HSETNX', 'firstAt', id, new Date().toISOString()],
+        ['HSET', 'lastAt', id, new Date().toISOString()],
       ]);
       // The version and whether this copy is new today, never the copy's number.
       console.log(`counted v=${v} newToday=${added === 1}`);

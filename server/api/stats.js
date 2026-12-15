@@ -44,7 +44,9 @@ export default async function handler(req, res) {
     return;
   }
   const days = Array.from({ length: 30 }, (_, i) => day(i));
-  const [names, first, last, version, feedback, ...actives] = await pipeline([
+  const [firstAtRaw, lastAtRaw, names, first, last, version, feedback, ...actives] = await pipeline([
+    ['HGETALL', 'firstAt'],
+    ['HGETALL', 'lastAt'],
     ['HGETALL', 'names'],
     ['HGETALL', 'first'],
     ['HGETALL', 'last'],
@@ -56,6 +58,11 @@ export default async function handler(req, res) {
   const lastSeen = pairs(last);
   const versions = pairs(version);
   const named = pairs(names);
+  const firstAt = pairs(firstAtRaw);
+  const lastAt = pairs(lastAtRaw);
+  // A moment shown in the reader's own time zone by the script at the foot of the page; a copy
+  // from before moments were kept has only its UTC day.
+  const when = (iso, dayOnly) => (iso ? `<time datetime="${escape(iso)}">${escape(iso.slice(0, 16).replace('T', ' '))} UTC</time>` : escape(dayOnly || ''));
   const union = (n) => new Set(actives.slice(0, n).flatMap((s) => s || []));
   const today = union(1).size;
   const week = union(7).size;
@@ -76,7 +83,7 @@ export default async function handler(req, res) {
       versions: versionCounts,
       daily: days.slice(0, 14).map((d, i) => ({ day: d, active: (actives[i] || []).length, new: Object.values(firstSeen).filter((f) => f === d).length })),
       feedback: (feedback || []).length,
-      copies: Object.keys(firstSeen).map((id) => ({ id, name: named[id] || null, version: versions[id] || null, first: firstSeen[id], last: lastSeen[id] || firstSeen[id] })),
+      copies: Object.keys(firstSeen).map((id) => ({ id, name: named[id] || null, version: versions[id] || null, first: firstSeen[id], last: lastSeen[id] || firstSeen[id], firstAt: firstAt[id] || null, lastAt: lastAt[id] || null })),
     });
     return;
   }
@@ -87,13 +94,13 @@ export default async function handler(req, res) {
     .map((d, i) => `<tr><td>${d}</td><td>${(actives[i] || []).length}</td><td>${Object.values(firstSeen).filter((f) => f === d).length}</td></tr>`).join('');
   // Every copy ever seen, most recently active first, each with a name box.
   const copyRows = Object.keys(firstSeen)
-    .sort((a, b) => (lastSeen[b] || '').localeCompare(lastSeen[a] || '') || firstSeen[b].localeCompare(firstSeen[a]))
+    .sort((a, b) => (lastAt[b] || lastSeen[b] || '').localeCompare(lastAt[a] || lastSeen[a] || '') || firstSeen[b].localeCompare(firstSeen[a]))
     .map((id) => `<tr><td><form method="post" action="/stats"><input type="hidden" name="id" value="${id}"><input name="name" value="${escape(named[id] || '')}" placeholder="Name…" maxlength="60" onchange="this.form.submit()"></form></td>`
-      + `<td class="mono">${id}</td><td>${escape(versions[id] || '?')}</td><td>${firstSeen[id]}</td><td>${lastSeen[id] || firstSeen[id]}</td></tr>`).join('');
+      + `<td class="mono">${id}</td><td>${escape(versions[id] || '?')}</td><td>${when(firstAt[id], firstSeen[id])}</td><td>${when(lastAt[id], lastSeen[id] || firstSeen[id])}</td></tr>`).join('');
   const notes = (feedback || []).map((raw) => {
     let f;
     try { f = JSON.parse(raw); } catch { return ''; }
-    const meta = [f.at.slice(0, 16).replace('T', ' '), f.version && `MiniNotch ${f.version}`, f.macos, f.email].filter(Boolean).map(escape).join(' · ');
+    const meta = [when(f.at), f.version && `MiniNotch ${f.version}`, f.macos, f.email].filter(Boolean).map((part, i) => (i === 0 ? part : escape(part))).join(' · ');
     return `<div class="note"><div class="meta">${meta}</div><div>${escape(f.message).replace(/\n/g, '<br>')}</div></div>`;
   }).join('') || '<p class="dim">No feedback yet.</p>';
 
@@ -127,5 +134,11 @@ table{border-collapse:collapse;width:100%}td{padding:6px 0;border-bottom:1px sol
 <p class="dim">Type a name and press Return to save it. Names are kept only here.</p>
 <h2>Last 14 days</h2><table><tr><td class="dim">Day</td><td class="dim">Active</td><td class="dim">New</td></tr>${dailyRows}</table>
 <h2>Feedback</h2>${notes}
-<p class="dim">Days are UTC. A copy counts once a day however often it checks.</p>`);
+<p class="dim">Times are in your time zone; the day tables are UTC days. A copy counts once a day however often it checks.</p>
+<script>
+for (const t of document.querySelectorAll('time[datetime]')) {
+  const d = new Date(t.dateTime);
+  if (!isNaN(d)) t.textContent = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+</script>`);
 }
