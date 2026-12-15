@@ -179,7 +179,7 @@ struct ExpandedPanelView: View {
                 accent: theme.accentColor(settings.appearance.resolvedAccent),
                 width: buttonWidth
             ) {
-                NotchMenu.show([
+                var items = [
                     NotchMenu.Item(title: "What's New", symbol: "sparkles") {
                         viewModel.collapse()
                         environment.whatsNew.present()
@@ -190,7 +190,15 @@ struct ExpandedPanelView: View {
                         // changes nothing unless a box is changed.
                         environment.onboarding.present(isRerun: true)
                     },
-                ], anchor: "whatsNew", in: viewModel)
+                ]
+                #if DEBUG
+                // The owner's admin panel: usage, versions, what is not public yet. Never shipped.
+                items.append(NotchMenu.Item(title: "Admin", symbol: "chart.bar.xaxis") {
+                    viewModel.collapse()
+                    environment.adminWindow.show()
+                })
+                #endif
+                NotchMenu.show(items, anchor: "whatsNew", in: viewModel)
             }
             .notchMenuAnchor("whatsNew", in: viewModel)
         }

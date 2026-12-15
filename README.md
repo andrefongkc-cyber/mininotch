@@ -109,6 +109,8 @@ Also:
   Settings > Appearance.
 - **Keep the notch open** with ⌃⌥P, on whichever display it is on, while you work on another.
 - **Notes**: a scratchpad in its own tab, kept on your Mac between opens.
+- **Send Feedback** from the menu bar icon's menu or Settings > About. Update checks carry a random
+  number and the version, to count how many people use MiniNotch; Settings > About > Count This Copy turns it off.
 - **Sound output**: switch between speakers, AirPods and displays, and set the volume, from
   the Now Playing card.
 - **System stats**: CPU, GPU, memory, network, and the charge of connected AirPods and accessories,

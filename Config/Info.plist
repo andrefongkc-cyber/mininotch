@@ -2,17 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!--
-	  A real Info.plist rather than GENERATE_INFOPLIST_FILE.
-
-	  Xcode only maps a known allowlist of INFOPLIST_KEY_* build settings into the generated
-	  plist, and silently drops anything outside it. NSAudioCaptureUsageDescription is one of
-	  the ones it drops, and a missing usage description means the permission prompt never
-	  fires at all, which looks exactly like the permission being refused. Owning the file
-	  outright removes that failure mode for every key we add from here on.
-	-->
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>MiniNotch</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,78 +14,18 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
-	<key>CFBundleDisplayName</key>
-	<string>MiniNotch</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<!-- The version itself, not a separate build number: Sparkle decides what is newer from this,
-	     and the build number had been 1 for every release, so no release looked newer than another. -->
 	<string>$(MARKETING_VERSION)</string>
-	<!-- Updates, through Sparkle: the feed lives in the repository and points at the DMG on each
-	     GitHub release. Every update is checked against this public key before it is installed;
-	     the private half is in the release machine's keychain, under the account "mininotch". -->
-	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/andrefongkc-cyber/mininotch/main/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>ECy84H60AnfMwzoHzTQkkqBkjXRp9tLH2QDLHs4JC5I=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
-	<true/>
-	<key>SUScheduledCheckInterval</key>
-	<integer>10800</integer>
-	<key>LSMinimumSystemVersion</key>
-	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
-
-	<!-- Accessory app: no Dock icon, no menu bar of its own. -->
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
-	<key>NSPrincipalClass</key>
-	<string>NSApplication</string>
-	<key>NSHumanReadableCopyright</key>
-	<string></string>
-
-	<key>NSCalendarsUsageDescription</key>
-	<string>MiniNotch shows your upcoming events in the notch.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>MiniNotch shows your upcoming events in the notch.</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>MiniNotch shows your reminders in the notch.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>MiniNotch shows your reminders in the notch.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>MiniNotch controls Music, Spotify and Spotify in Chrome so it can show and control what you are listening to.</string>
-
-	<!-- Location, only while Weather is on with Use My Location, for the forecast. Rounded to
-	     about a kilometre before it leaves the Mac. -->
-	<key>NSLocationUsageDescription</key>
-	<string>MiniNotch uses your approximate location, while Weather is on, to show the forecast where you are. It is rounded to about a kilometre and sent only to Open-Meteo.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MiniNotch uses your approximate location, while Weather is on, to show the forecast where you are. It is rounded to about a kilometre and sent only to Open-Meteo.</string>
-
-	<!-- Downloads folder, read only while Layout > Downloads is on, to show a file's progress
-	     in the closed pill. -->
-	<key>NSDownloadsFolderUsageDescription</key>
-	<string>MiniNotch watches your Downloads folder, while Downloads is on in Settings > Layout, to show how far along a download is. Nothing is opened, moved or sent anywhere.</string>
-
-	<!-- Core Audio process tap. A separate permission from the microphone and from screen
-	     recording, and the reason the ambient lighting no longer asks for screen access. -->
-	<key>NSAudioCaptureUsageDescription</key>
-	<string>MiniNotch listens to what is playing so the ambient lighting can follow the beat. The audio becomes a handful of numbers and is discarded; nothing is recorded or saved.</string>
-
-	<!-- App Transport Security. These are already the platform defaults; they are written out
-	     so that relaxing them has to be a deliberate edit to this file rather than something
-	     that happens by accident. Every outbound request is one the user switched on: lyrics
-	     from lrclib.net with the online lookup, the forecast from Open-Meteo with Weather, and
-	     a saved link's title and icon from its own site with the link shelf.
-
-	     This does not cover file: URLs, which ATS ignores entirely. Scheme checking is done
-	     in BoundedHTTPClient, which every outbound request goes through. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -101,14 +34,46 @@
 		<dict>
 			<key>lrclib.net</key>
 			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
 				<key>NSExceptionMinimumTLSVersion</key>
 				<string>TLSv1.2</string>
 				<key>NSExceptionRequiresForwardSecrecy</key>
 				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
 			</dict>
 		</dict>
 	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>MiniNotch controls Music, Spotify and Spotify in Chrome so it can show and control what you are listening to.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>MiniNotch listens to what is playing so the ambient lighting can follow the beat. The audio becomes a handful of numbers and is discarded; nothing is recorded or saved.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>MiniNotch shows your upcoming events in the notch.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>MiniNotch shows your upcoming events in the notch.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>MiniNotch watches your Downloads folder, while Downloads is on in Settings &gt; Layout, to show how far along a download is. Nothing is opened, moved or sent anywhere.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string></string>
+	<key>NSLocationUsageDescription</key>
+	<string>MiniNotch uses your approximate location, while Weather is on, to show the forecast where you are. It is rounded to about a kilometre and sent only to Open-Meteo.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>MiniNotch uses your approximate location, while Weather is on, to show the forecast where you are. It is rounded to about a kilometre and sent only to Open-Meteo.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>MiniNotch shows your reminders in the notch.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>MiniNotch shows your reminders in the notch.</string>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://mininotch.vercel.app/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>ECy84H60AnfMwzoHzTQkkqBkjXRp9tLH2QDLHs4JC5I=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>604800</integer>
 </dict>
 </plist>

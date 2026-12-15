@@ -92,6 +92,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         whatsNew.target = self
         menu.addItem(whatsNew)
 
+        let feedback = NSMenuItem(title: "Send Feedback…", action: #selector(sendFeedback), keyEquivalent: "")
+        feedback.target = self
+        menu.addItem(feedback)
+
         if environment.updates.isAvailable {
             let update = NSMenuItem(
                 title: "Check for Updates…",
@@ -117,6 +121,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func toggleNotch() { environment.notchWindows.toggleFrontmost() }
     @objc private func openSettings() { environment.openSettings() }
     @objc private func openWhatsNew() { environment.whatsNew.present() }
+    @objc private func sendFeedback() { environment.feedbackWindow.show() }
     @objc private func checkForUpdates() { environment.updates.checkForUpdates() }
     @objc private func quit() { environment.quit() }
 }

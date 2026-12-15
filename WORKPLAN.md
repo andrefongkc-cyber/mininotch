@@ -1,6 +1,6 @@
 # MiniNotch workplan
 
-Status: Battery Use added to the expanded System tab (done); charge limit is a possibility waiting on the user; next: more on lyrics timing if it is still off.
+Status: server committed and deployed from server/ on every push; a local 0.8.3 Release build was counted end to end; app side (counting, feedback, forced updates, clock checks, admin panel) uncommitted; 0.8.3 not to be released until the user asks.
 
 Living document. Update the checkboxes as work lands. `CLAUDE.md` holds the architecture
 rules and the traps; this file holds the sequence.
@@ -93,6 +93,13 @@ then the user picks before the other three are built.
 
 ## Battery Use in the expanded System tab (asked 2026-12-10)
 - [x] Under Top Apps: the apps that used the most battery since the unplug (or the last time on battery), as shares, with macOS's share on its own line. Same tally as Settings > Battery & System > Battery Use.
+
+## Copy counting, feedback and forced updates (asked 2026-12-14)
+- [x] Server on Vercel (account andrefongkc-4523, project `mininotch`, Upstash `mininotch-stats`): `/appcast.xml` counts each check's random copy ID and version and passes on the GitHub feed; `/api/feedback` stores messages; `/stats` behind `STATS_PASSWORD`. Source in `server/`, committed; the project's Root Directory is `server`, so every push to main redeploys it. A 0.8.3 test build (local, not released) was counted on 2026-12-14.
+- [~] App side: random copy ID on the update check, Count This Copy and Send Feedback in Settings > About and the menu bar, feed address moved to the server. Built, uncommitted, reaches people with the next release.
+- [ ] A line on the website and in the next What's New saying update checks are counted with a random number.
+- [x] Update checks on the clock: every 3 hours on the hour by default (12, 3, 6, 9), How Often offers hourly to every Monday at 9 AM; a Mac asleep at the time checks on waking. Built, Release compiles, never run as a release.
+- [x] Forced updates: `Scripts/force-update.sh <version>` or `release.sh --critical` marks an entry critical; automatic copies install it at once, Ask First copies cannot skip it. Never tried end to end.
 
 ## Possibility: charge limit for battery health (asked 2026-11-29, not decided)
 - [ ] The user wants to go into this in more depth before anything is built. True slow charging is not possible: no app sets the charge rate, which the charger and the Mac negotiate between themselves. What is possible is AlDente's approach: stop charging at a limit (say 80%) and let the Mac run off the charger while the battery holds, resuming below it. Settings > Battery & System would get a limit slider and a "charge to full once" button.

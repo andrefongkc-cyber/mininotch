@@ -98,6 +98,11 @@ struct AdvancedSettings: Codable, Equatable {
     /// model. Off by default, because it needs Screen Recording and Apple Intelligence.
     var screenAnswersEnabled: Bool = false
 
+    /// Settings > About > Count This Copy: send this copy's random number and its version with each
+    /// update check, so the number of copies in use can be counted (`CopyIdentifier`). Off, the
+    /// check sends neither.
+    var countsThisCopy: Bool = true
+
     /// Show the CPU, GPU, memory, and network readout in the System tab.
     var showSystemStats: Bool = true
 
@@ -164,6 +169,7 @@ struct AdvancedSettings: Codable, Equatable {
         linkShelfLimit = c.value(.linkShelfLimit, 25, in: 5...100)
         notesEnabled = c.value(.notesEnabled, true)
         screenAnswersEnabled = c.value(.screenAnswersEnabled, false)
+        countsThisCopy = c.value(.countsThisCopy, true)
         showSystemStats = c.value(.showSystemStats, true)
         statsRefreshInterval = c.value(.statsRefreshInterval, 2, in: 0.5...5)
         showTemperatures = c.value(.showTemperatures, true)

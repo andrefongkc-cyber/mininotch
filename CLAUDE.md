@@ -724,7 +724,7 @@ defaulting on only under `#if DEBUG`) for checking both at a glance. Review it w
 draw `ScrollView` content.
 
 `CFBundleVersion` is `$(MARKETING_VERSION)`, not a build number: Sparkle decides what is newer from
-it, and the build number had been 1 for every release. `ReleaseNotes.latest` is 0.8.2 and `MARKETING_VERSION` matches: 0.8.2 (2026-10-30) brings Clear, Aurora, Brutalism and Retro Web, Answers, the AirPods popup and the scroll fix over notes and lists, the first release a 0.8.1 copy should install by itself. 0.8.1 (2026-10-27) makes Install Automatically the default and brings the update window forward;  0.8.0 was prepared on 2026-10-22 on the branch `settings-declutter`, merged with 0.7.7 and released on 2026-10-26 as `v0.8.0` (Settings by feature, Up Next, the pill's clock, drags to the notch, play and pause at once, a line about the website and the planned mininotch.app); its release copy was launched on AC power before publishing. 0.7.7 (2026-10-26) brought menu bar pins, Show Lyrics On, the glow around the pop-out player and on the closed lyrics, and the fix for 0.7.6 crashing at launch while plugged in. 0.7.6 (2026-10-19) fixes the Chrome tab lookup that held up every player. 0.7.5 (2026-10-19) takes Wave and Chase off the glow menus and shows every skipped release at launch. 0.7.4 (2026-10-19) brought clock styles in the notch and the pop-out, every lap, the bigger pop-out, Apps Using the Battery, Install Automatically, the stopwatch in the closed pill, the display settings in Layout and menus drawn in the panel; its release copy was launched and opened Settings before publishing. 0.7.3 (2026-10-14) brought the Timer tab's stopwatch, pop-out window and Focus, and the swipe fix over Clipboard and Notes. 0.7.2 (2026-10-14) fixes 0.7.1, which crashed whenever Settings opened: its `SettingsNewRows` listed seven titles twice, and a Swift dictionary literal with a repeated key traps when first read. The compiler warned and the build filter hid it; `Scripts/audit-search.sh` now refuses repeats, and **read every warning a release build prints**. 0.7.2 also lets people pick how often it checks (About > How Often, an hour to a week, `UpdateService.checkInterval`, kept by Sparkle in the defaults), defaulting to three hours (`SUScheduledCheckInterval` 10800). An hour is the floor because Sparkle will not schedule checks closer together; the user chose that over a timer of MiniNotch's own. 0.7.1 was released on 2026-10-12 (Tate's lock screen player and panel size, Spotify in Chrome, the Tabs pane), the first update installed copies find by themselves. 0.7.0 was released on 2026-10-08
+it, and the build number had been 1 for every release. `ReleaseNotes.latest` is 0.8.3 and `MARKETING_VERSION` matches: 0.8.3 (2026-12-14) brings the expandable System tab, Send Feedback, copy counting, update checks on the clock, forced updates, Focus holding the desktop, Study notes and lyrics by line, and removes Answers; it is the first release that reports to the server. 0.8.2 (2026-10-30) brings Clear, Aurora, Brutalism and Retro Web, Answers, the AirPods popup and the scroll fix over notes and lists, the first release a 0.8.1 copy should install by itself. 0.8.1 (2026-10-27) makes Install Automatically the default and brings the update window forward;  0.8.0 was prepared on 2026-10-22 on the branch `settings-declutter`, merged with 0.7.7 and released on 2026-10-26 as `v0.8.0` (Settings by feature, Up Next, the pill's clock, drags to the notch, play and pause at once, a line about the website and the planned mininotch.app); its release copy was launched on AC power before publishing. 0.7.7 (2026-10-26) brought menu bar pins, Show Lyrics On, the glow around the pop-out player and on the closed lyrics, and the fix for 0.7.6 crashing at launch while plugged in. 0.7.6 (2026-10-19) fixes the Chrome tab lookup that held up every player. 0.7.5 (2026-10-19) takes Wave and Chase off the glow menus and shows every skipped release at launch. 0.7.4 (2026-10-19) brought clock styles in the notch and the pop-out, every lap, the bigger pop-out, Apps Using the Battery, Install Automatically, the stopwatch in the closed pill, the display settings in Layout and menus drawn in the panel; its release copy was launched and opened Settings before publishing. 0.7.3 (2026-10-14) brought the Timer tab's stopwatch, pop-out window and Focus, and the swipe fix over Clipboard and Notes. 0.7.2 (2026-10-14) fixes 0.7.1, which crashed whenever Settings opened: its `SettingsNewRows` listed seven titles twice, and a Swift dictionary literal with a repeated key traps when first read. The compiler warned and the build filter hid it; `Scripts/audit-search.sh` now refuses repeats, and **read every warning a release build prints**. 0.7.2 also lets people pick how often it checks (About > How Often, an hour to a week, `UpdateService.checkInterval`, kept by Sparkle in the defaults), defaulting to three hours. **Since 2026-12-14 checks fall on the Mac's clock** (the user's "based on the time of day"): every 3 hours is 12, 3, 6 and 9, AM and PM. `UpdateService` keeps How Often in `updates.clockInterval`, checks once a minute and on wake whether the last check (`lastUpdateCheckDate`) is before the latest time on the clock (`CheckSchedule.latest`), and if so calls `checkForUpdatesInBackground`. Sparkle's own automatic checking stays on, since that is what lets a background check download and install, but its interval is pushed to a week (`SUScheduledCheckInterval` 604800), a backstop the clock always beats. A choice made under the old How Often is carried across once. 0.7.1 was released on 2026-10-12 (Tate's lock screen player and panel size, Spotify in Chrome, the Tabs pane), the first update installed copies find by themselves. 0.7.0 was released on 2026-10-08
 as the GitHub release `v0.7.0`, signed with the personal team like 0.2.0 to 0.6.0, at the user's
 request ("release on git"), and entered in `appcast.xml`: it is the first release with Sparkle, so the
 next one is the first that installed copies will find on their own. The next shared build needs new
@@ -789,6 +789,16 @@ then install only when MiniNotch quits, which for a background app can be days, 
 survives a relaunch), checking each minute. The What's New window then shows what changed. Never run
 end to end: `--check-update` drives Sparkle with a driver of its own, not `UpdateService`.
 
+**A forced update is Sparkle's critical update** (2026-12-14, the user's "allow a force update
+feature"). `Scripts/release.sh --critical` writes `<sparkle:criticalUpdate/>` into the new entry;
+`Scripts/force-update.sh <version> [--undo]` adds or removes it on an entry already in `appcast.xml`,
+then commit and push the feed. Install Automatically copies install it as soon as it is downloaded,
+skipping the wait for the notch to close or a timer to end (`willInstallUpdateOnQuit` checks
+`isCriticalUpdate`). Ask First copies get Sparkle's "An important update" window with only Install,
+no Skip or Remind Me Later, and a skipped version is offered again. It still travels at each copy's
+own check times (every 3 hours on the hour by default), and a copy with checks off never sees it. Never tried
+end to end.
+
 `UpdateService` starts only in a release build, because a development copy shares the bundle
 identifier and would offer to replace itself with the last release. A scheduled check that finds
 something activates the app so the window is in front (`supportsGentleScheduledUpdateReminders`).
@@ -820,6 +830,22 @@ entitlements, pack the newer one, run `Scripts/appcast.sh <dmg> --url http://loc
 launch the older copy with the flag. On 2026-10-05: 0.6.90 found, downloaded, verified and installed
 0.6.91 and quit; the same feed with one character of the signature changed was refused ("EdDSA
 signature does not match") and left 0.6.90 in place.
+
+## Server: copy counting, feedback, admin panel
+
+`server/` is a small Vercel project (account `andrefongkc-4523`, project `mininotch`, Root Directory
+`server`, so every push to main redeploys it; never point it back at the repository root, which
+serves the repo's static `appcast.xml` and drops every count). Upstash Redis `mininotch-stats` holds
+the counts and feedback. `/appcast.xml` (`SUFeedURL` since 0.8.3) counts the `id` and `v` that
+`UpdateService.feedParameters` adds (a random 16-hex `CopyIdentifier`, nothing else; `v` must be
+digits and dots or it is not counted), then passes on the repository's `appcast.xml` uncached, so the
+release flow is unchanged. `/api/feedback` takes the Send Feedback window's POST (20 a day per hashed
+address, `FEEDBACK_SALT`). `/stats` (and `?format=json`) is behind `STATS_PASSWORD`, which only the
+user knows. Settings > About > Count This Copy turns the id off. In a debug build the top bar's What's
+New menu has **Admin** (`UI/Admin/AdminPanel.swift`, never shipped): usage from `/stats?format=json`
+(password in the login keychain), versions, GitHub download counts, and what is uncommitted, unpushed
+or unreleased, read with `git` from the source folder. Function logs (`npx vercel logs -p mininotch`)
+say `counted v=… newToday=…` per check and never the id.
 
 ## Website
 

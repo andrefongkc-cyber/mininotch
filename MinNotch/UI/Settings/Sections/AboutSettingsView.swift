@@ -21,6 +21,7 @@ struct AboutSettingsView: View {
 
     var body: some View {
         @Bindable var updates = updates
+        @Bindable var settings = environment.settings
 
         SettingsPane(title: "About") {
             VStack(spacing: 10) {
@@ -56,7 +57,7 @@ struct AboutSettingsView: View {
 
             SettingsCard(
                 header: "Updates",
-                footer: "New versions come from MiniNotch's GitHub releases, and each one is checked against MiniNotch's signing key before it installs. Checking fetches one small file from GitHub and sends nothing about your Mac."
+                footer: "New versions come from MiniNotch's GitHub releases, and each one is checked against MiniNotch's signing key before it installs. Checking fetches one small file from MiniNotch's server and sends nothing about you or your Mac."
             ) {
                 SettingsRow(
                     title: "Check for Updates",
@@ -104,7 +105,7 @@ struct AboutSettingsView: View {
 
                 SettingsRow(
                     title: "How Often",
-                    subtitle: "How long between checks. Every 3 hours unless you change it.",
+                    subtitle: "When to check, by your Mac's clock. Every 3 hours on the hour unless you change it.",
                     systemImage: "timer",
                     isEnabled: updates.isAvailable && updates.checksAutomatically
                 ) {
@@ -124,6 +125,30 @@ struct AboutSettingsView: View {
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .fixedSize()
+                }
+            }
+
+            SettingsCard(
+                header: "Feedback",
+                footer: "Feedback goes to MiniNotch's server and is read by the person who makes it. Counting sends only a random number this copy made up and its version, never anything about you or your Mac."
+            ) {
+                SettingsRow(
+                    title: "Send Feedback",
+                    subtitle: "Say what works, what doesn't, or what you'd like it to do. No account needed.",
+                    systemImage: "bubble.left.and.text.bubble.right"
+                ) {
+                    Button("Write…") { environment.feedbackWindow.show() }
+                        .controlSize(.small)
+                }
+
+                SettingsDivider()
+
+                SettingsRow(
+                    title: "Count This Copy",
+                    subtitle: "Adds a random number to each update check, so it's known how many people use MiniNotch.",
+                    systemImage: "number"
+                ) {
+                    SettingsToggle(isOn: $settings.advanced.countsThisCopy)
                 }
             }
 

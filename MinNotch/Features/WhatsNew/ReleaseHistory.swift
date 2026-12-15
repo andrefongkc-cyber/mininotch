@@ -7,8 +7,48 @@ import Foundation
 /// release goes out, its `latest` moves here under its own name and the new notes take its place.
 extension ReleaseNotes {
     static let history: [ReleaseNotes] = [
-        latest, v0_8_1, v0_8_0, v0_7_7, v0_7_6, v0_7_5, v0_7_4, v0_7_3, v0_7_2, v0_7_1, v0_7_0, v0_6_0, v0_5_0, v0_4_0, v0_3_0, v0_2_0,
+        latest, v0_8_2, v0_8_1, v0_8_0, v0_7_7, v0_7_6, v0_7_5, v0_7_4, v0_7_3, v0_7_2, v0_7_1, v0_7_0, v0_6_0, v0_5_0, v0_4_0, v0_3_0, v0_2_0,
     ]
+
+    static let v0_8_2 = ReleaseNotes(
+        id: "0.8.2",
+        version: "0.8.2",
+        added: [
+            ReleaseNote(
+                symbol: "paintpalette",
+                title: "Four New Notch Styles",
+                detail: "Clear draws no panel at all, only what is on it. Aurora has soft colour drifting behind the panel in the colours of the song, Brutalism hard outlines and loud yellow, Retro Web bevelled buttons and scanlines. The last three are always dark, and turn plain under Reduce Transparency or Increase Contrast.",
+                howTo: "Settings > Appearance > Notch Style."
+            ),
+            ReleaseNote(
+                symbol: "text.viewfinder",
+                title: "Answers",
+                detail: "Read Screen reads the window in front and answers the questions in it, using Apple Intelligence on your Mac. Nothing leaves your Mac. Needs macOS 26 with Apple Intelligence on, and Screen Recording.",
+                howTo: "Settings > Shelf & Notes > Show Answers, then the Answers tab. A shortcut can do it in one go: Settings > General > Keyboard Shortcuts."
+            ),
+        ],
+        improved: [
+            ReleaseNote(
+                symbol: "airpods",
+                title: "AirPods When They Connect",
+                detail: "Connecting AirPods or other Bluetooth headphones now shows their charge in the notch, and the System tab lists each accessory once, with left, right and case together.",
+                howTo: nil
+            ),
+            ReleaseNote(
+                symbol: "note.text",
+                title: "Tidier Notes",
+                detail: "Scrolling a long note or a list no longer closes the notch or switches tabs. The hint in an empty note fades as you click in, and there is no ring round the note while you type.",
+                howTo: nil
+            ),
+            ReleaseNote(
+                symbol: "pin",
+                title: "Another Menu Bar Pin",
+                detail: "Show on Displays Without a Notch can now be pinned to the menu bar icon's menu.",
+                howTo: "Settings > General > Menu Bar > Pin Settings to the Menu."
+            ),
+        ],
+        removed: []
+    )
 
     static let v0_8_1 = ReleaseNotes(
         id: "0.8.1",

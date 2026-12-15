@@ -88,6 +88,9 @@ enum SettingsNewRows {
         // 0.8.2
         "Show Study Notes": "0.8.3",
         // 0.8.3
+        "Light Up Each Word": "0.8.3",
+        "Send Feedback": "0.8.3",
+        "Count This Copy": "0.8.3",
     ]
 
     static func isNew(_ title: String) -> Bool {

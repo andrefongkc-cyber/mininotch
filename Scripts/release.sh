@@ -3,6 +3,7 @@
 #
 #   Scripts/release.sh              # signed with this machine's team, from Config/Local.xcconfig
 #   Scripts/release.sh --anonymous  # re-signed ad-hoc, so the DMG carries no team or Apple ID
+#   Scripts/release.sh --critical   # a forced update: installed copies cannot skip or postpone it
 #
 # The DMG lands in dist/, signed for Sparkle and entered in appcast.xml (Scripts/appcast.sh),
 # and the script prints how to publish both. Nothing is uploaded or pushed here.
@@ -16,9 +17,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 ANONYMOUS=0
+CRITICAL=()
 for argument in "$@"; do
   case "$argument" in
     --anonymous) ANONYMOUS=1 ;;
+    --critical) CRITICAL=(--critical) ;;
     *) echo "Unknown option: $argument"; exit 1 ;;
   esac
 done
@@ -74,7 +77,7 @@ echo
 echo "$DMG  ($(du -h "$DMG" | cut -f1))"
 echo "sha256: $(shasum -a 256 "$DMG" | cut -d' ' -f1)"
 echo
-Scripts/appcast.sh "$DMG"
+Scripts/appcast.sh "$DMG" ${CRITICAL[@]+"${CRITICAL[@]}"}
 if [ "$ANONYMOUS" = "1" ]; then
   echo "Warning: an ad-hoc DMG cannot update a copy signed with the team, nor the other way round:"
   echo "         Sparkle refuses an update whose code signature does not match the installed app's."

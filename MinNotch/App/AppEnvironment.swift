@@ -53,6 +53,12 @@ final class AppEnvironment {
     @ObservationIgnored private(set) lazy var settingsWindow = SettingsWindowController(environment: self)
     @ObservationIgnored private(set) lazy var onboarding = OnboardingCoordinator(environment: self)
     @ObservationIgnored private(set) lazy var whatsNew = WhatsNewCoordinator()
+    let feedback = FeedbackService()
+    @ObservationIgnored private(set) lazy var feedbackWindow = FeedbackWindowController(service: feedback)
+    #if DEBUG
+    /// The owner's admin panel, from the top bar's What's New menu in a debug build.
+    @ObservationIgnored private(set) lazy var adminWindow = AdminWindowController()
+    #endif
     @ObservationIgnored private(set) lazy var lockScreen = LockScreenController(environment: self)
 
     init(settings: SettingsStore = SettingsStore()) {
@@ -161,6 +167,7 @@ final class AppEnvironment {
             return self.notchWindows.allViewModels.contains { $0.state == .expanded }
                 || self.timer.isActive || self.stopwatch.isRunning
         }
+        updates.countsThisCopy = { [weak self] in self?.settings.advanced.countsThisCopy ?? true }
         updates.start()
         timer.start(settings: settings)
 
