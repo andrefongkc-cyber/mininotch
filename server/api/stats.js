@@ -62,7 +62,7 @@ export default async function handler(req, res) {
   const lastAt = pairs(lastAtRaw);
   // A moment shown in the reader's own time zone by the script at the foot of the page; a copy
   // from before moments were kept has only its UTC day.
-  const when = (iso, dayOnly) => (iso ? `<time datetime="${escape(iso)}">${escape(iso.slice(0, 16).replace('T', ' '))} UTC</time>` : escape(dayOnly || ''));
+  const when = (iso, dayOnly) => (iso ? `<time datetime="${escape(iso)}">${escape(iso.slice(0, 16).replace('T', ' '))} UTC</time>` : (dayOnly ? `<span class="dim">${escape(dayOnly)} UTC, no time</span>` : ''));
   const union = (n) => new Set(actives.slice(0, n).flatMap((s) => s || []));
   const today = union(1).size;
   const week = union(7).size;
