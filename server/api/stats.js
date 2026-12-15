@@ -30,8 +30,22 @@ export default async function handler(req, res) {
     res.status(200).send('No database connected yet.');
     return;
   }
+  // A name for a copy, typed on this page. Only ever stored here, behind the password; the app
+  // never sends one. An empty name removes it.
+  if (req.method === 'POST') {
+    const body = req.body || {};
+    const id = String(body.id || '');
+    const name = String(body.name || '').trim().slice(0, 60);
+    if (/^[0-9a-f]{16}$/.test(id)) {
+      await pipeline([name ? ['HSET', 'names', id, name] : ['HDEL', 'names', id]]);
+    }
+    res.setHeader('Location', '/stats#copies');
+    res.status(303).end();
+    return;
+  }
   const days = Array.from({ length: 30 }, (_, i) => day(i));
-  const [first, last, version, feedback, ...actives] = await pipeline([
+  const [names, first, last, version, feedback, ...actives] = await pipeline([
+    ['HGETALL', 'names'],
     ['HGETALL', 'first'],
     ['HGETALL', 'last'],
     ['HGETALL', 'version'],
@@ -41,6 +55,7 @@ export default async function handler(req, res) {
   const firstSeen = pairs(first);
   const lastSeen = pairs(last);
   const versions = pairs(version);
+  const named = pairs(names);
   const union = (n) => new Set(actives.slice(0, n).flatMap((s) => s || []));
   const today = union(1).size;
   const week = union(7).size;
@@ -61,6 +76,7 @@ export default async function handler(req, res) {
       versions: versionCounts,
       daily: days.slice(0, 14).map((d, i) => ({ day: d, active: (actives[i] || []).length, new: Object.values(firstSeen).filter((f) => f === d).length })),
       feedback: (feedback || []).length,
+      copies: Object.keys(firstSeen).map((id) => ({ id, name: named[id] || null, version: versions[id] || null, first: firstSeen[id], last: lastSeen[id] || firstSeen[id] })),
     });
     return;
   }
@@ -69,6 +85,11 @@ export default async function handler(req, res) {
     .map(([v, n]) => `<tr><td>${escape(v)}</td><td>${n}</td></tr>`).join('');
   const dailyRows = days.slice(0, 14)
     .map((d, i) => `<tr><td>${d}</td><td>${(actives[i] || []).length}</td><td>${Object.values(firstSeen).filter((f) => f === d).length}</td></tr>`).join('');
+  // Every copy ever seen, most recently active first, each with a name box.
+  const copyRows = Object.keys(firstSeen)
+    .sort((a, b) => (lastSeen[b] || '').localeCompare(lastSeen[a] || '') || firstSeen[b].localeCompare(firstSeen[a]))
+    .map((id) => `<tr><td><form method="post" action="/stats"><input type="hidden" name="id" value="${id}"><input name="name" value="${escape(named[id] || '')}" placeholder="Name…" maxlength="60" onchange="this.form.submit()"></form></td>`
+      + `<td class="mono">${id}</td><td>${escape(versions[id] || '?')}</td><td>${firstSeen[id]}</td><td>${lastSeen[id] || firstSeen[id]}</td></tr>`).join('');
   const notes = (feedback || []).map((raw) => {
     let f;
     try { f = JSON.parse(raw); } catch { return ''; }
@@ -86,6 +107,9 @@ h1{font-size:22px}h2{font-size:15px;margin-top:32px;color:#aaa;text-transform:up
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{background:#18181b;border-radius:12px;padding:14px}
 .tile b{display:block;font-size:28px}.tile span{color:#999;font-size:13px}
 table{border-collapse:collapse;width:100%}td{padding:6px 0;border-bottom:1px solid #222}td:last-child,td:nth-child(2){text-align:right}
+.copies td{text-align:left!important;padding-right:14px}.copies td:last-child{padding-right:0}
+.copies input[name=name]{background:#18181b;border:1px solid #2a2a2e;border-radius:6px;color:#eee;font:inherit;padding:4px 8px;width:140px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#aaa}
 .note{background:#18181b;border-radius:12px;padding:12px 14px;margin:10px 0}.meta{color:#999;font-size:12px;margin-bottom:6px}.dim{color:#777}
 </style>
 <h1>MiniNotch</h1>
@@ -98,6 +122,9 @@ table{border-collapse:collapse;width:100%}td{padding:6px 0;border-bottom:1px sol
 <div class="tile"><b>${keptAWeek}</b><span>still in use a week after first seen</span></div>
 </div>
 <h2>Versions (active in 30 days)</h2><table>${versionRows || '<tr><td class="dim">None yet</td></tr>'}</table>
+<h2 id="copies">Copies</h2>
+<table class="copies"><tr><td class="dim">Name</td><td class="dim">Copy</td><td class="dim">Version</td><td class="dim">First seen</td><td class="dim">Last seen</td></tr>${copyRows || '<tr><td class="dim">None yet</td></tr>'}</table>
+<p class="dim">Type a name and press Return to save it. Names are kept only here.</p>
 <h2>Last 14 days</h2><table><tr><td class="dim">Day</td><td class="dim">Active</td><td class="dim">New</td></tr>${dailyRows}</table>
 <h2>Feedback</h2>${notes}
 <p class="dim">Days are UTC. A copy counts once a day however often it checks.</p>`);
