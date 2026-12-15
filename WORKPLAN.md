@@ -1,6 +1,6 @@
 # MiniNotch workplan
 
-Status: server committed and deployed from server/ on every push; a local 0.8.3 Release build was counted end to end; app side (counting, feedback, forced updates, clock checks, admin panel) uncommitted; 0.8.3 not to be released until the user asks.
+Status: 0.8.3 released 2026-12-14 (GitHub v0.8.3, appcast pushed): feedback, copy counting, clock update checks, forced updates; next: watch /stats as copies update, whatever the user asks.
 
 Living document. Update the checkboxes as work lands. `CLAUDE.md` holds the architecture
 rules and the traps; this file holds the sequence.
@@ -96,8 +96,8 @@ then the user picks before the other three are built.
 
 ## Copy counting, feedback and forced updates (asked 2026-12-14)
 - [x] Server on Vercel (account andrefongkc-4523, project `mininotch`, Upstash `mininotch-stats`): `/appcast.xml` counts each check's random copy ID and version and passes on the GitHub feed; `/api/feedback` stores messages; `/stats` behind `STATS_PASSWORD`. Source in `server/`, committed; the project's Root Directory is `server`, so every push to main redeploys it. A 0.8.3 test build (local, not released) was counted on 2026-12-14.
-- [~] App side: random copy ID on the update check, Count This Copy and Send Feedback in Settings > About and the menu bar, feed address moved to the server. Built, uncommitted, reaches people with the next release.
-- [ ] A line on the website and in the next What's New saying update checks are counted with a random number.
+- [x] App side: random copy ID on the update check, Count This Copy and Send Feedback in Settings > About and the menu bar, feed address moved to the server. Built, uncommitted, reaches people with the next release.
+- [x] A line on the website and in the next What's New saying update checks are counted with a random number.
 - [x] Update checks on the clock: every 3 hours on the hour by default (12, 3, 6, 9), How Often offers hourly to every Monday at 9 AM; a Mac asleep at the time checks on waking. Built, Release compiles, never run as a release.
 - [x] Forced updates: `Scripts/force-update.sh <version>` or `release.sh --critical` marks an entry critical; automatic copies install it at once, Ask First copies cannot skip it. Never tried end to end.
 
