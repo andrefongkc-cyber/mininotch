@@ -109,9 +109,6 @@ Also:
   Settings > Appearance.
 - **Keep the notch open** with ⌃⌥P, on whichever display it is on, while you work on another.
 - **Notes**: a scratchpad in its own tab, kept on your Mac between opens.
-- **Answers**: Read Screen reads the window in front and answers the questions in it with
-  Apple Intelligence, on your Mac. Off by default; turn on Show Answers in Settings > Shelf & Notes.
-  Needs macOS 26 with Apple Intelligence, and Screen Recording.
 - **Sound output**: switch between speakers, AirPods and displays, and set the volume, from
   the Now Playing card.
 - **System stats**: CPU, GPU, memory, network, and the charge of connected AirPods and accessories,

@@ -634,7 +634,6 @@ open -n -a <path to MiniNotch.app> --args --check-permissions --out /tmp/perm.lo
 | Downloads folder | Reading `~/Downloads` | Switching on Layout > Downloads |
 | Spotify sign-in (not a permission) | `ASWebAuthenticationSession`, then the Spotify Web API | Connect in Settings > Music > Up Next |
 | Location | `CLLocationManager`, then Open-Meteo | Weather on with Use My Location; Allow in Weather, the Weather tab, or the tutorial |
-| Screen Recording | ScreenCaptureKit `SCScreenshotManager` | Read Screen in the Answers tab (off by default); `CGRequestScreenCaptureAccess` from the foreground, then System Settings |
 | Touch ID or password (not a permission) | LocalAuthentication `deviceOwnerAuthentication` | Unlock in the Clipboard tab, with Blur Until Unlocked on |
 
 None are requested at launch. The first-launch tutorial explains each one on its permissions
